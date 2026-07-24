@@ -1,0 +1,110 @@
+# AeroHalo360 完整参数配置
+# 加载: aerohalo360.config.load_config()
+
+# ── 距离 & 高度裁剪 ──
+range_filter:
+  min_range_m: 0.24         # LiDAR 盲区 (Mid-360: 0.1m) + 余量
+  max_range_m: 10.0         # 静态默认; 飞行中会被速度自适应覆盖
+
+height_filter:
+  z_min_m: -0.40            # 机腹下方 (地面过滤)
+  z_max_m: 1.20             # 机身上方 (飞行安全层)
+
+# ── 自屏蔽 (CropBox) ──
+# 需要通过 rosbag + RViz 标定; 以下是示例
+self_masks:
+  body:
+    min: [-0.45, -0.45, -0.30]
+    max: [ 0.45,  0.45,  0.25]
+  front_mount:
+    min: [ 0.10, -0.10, -0.20]
+    max: [ 0.45,  0.10,  0.30]
+  landing_gear_left:
+    min: [-0.30,  0.25, -0.60]
+    max: [ 0.30,  0.45,  0.05]
+  landing_gear_right:
+    min: [-0.30, -0.45, -0.60]
+    max: [ 0.30, -0.25,  0.05]
+
+# ── 体素降采样 ──
+voxel_filter:
+  enable: true
+  leaf_size_m: 0.05         # 5cm 体素; 调大可降低 CPU 负载
+
+# ── 半径离群点去噪 ──
+radius_outlier:
+  enable: true
+  radius_m: 0.15
+  min_neighbors: 2
+
+# ── 统计离群点去噪 (默认关闭) ──
+statistical_outlier:
+  enable: false
+  mean_k: 16
+  stddev_mul: 1.2
+
+# ── 扇区分仓 ──
+sector:
+  num_sectors: 72
+  sector_deg: 5.0
+  percentile: 20            # 距离提取分位数 (0=min, 20=稳健)
+  min_points: 3             # 扇区最少点数
+  adaptive_bins: true       # 自适应 radial bin (近细远粗)
+
+# ── 时域平滑 ──
+temporal_filter:
+  enable: true
+  receding_alpha: 0.4       # 远离平滑系数
+  clear_frames: 3           # 连续无数据帧后清空
+  approaching_immediate: true
+
+# ── 角度膨胀 ──
+inflation:
+  enable: true
+  vehicle_radius_m: 0.45    # 飞行器半径 (含旋翼)
+  safety_extra_m: 0.25      # 额外安全余量
+  max_inflate_bins: 6       # 最大膨胀扇区数
+
+# ── 姿态补偿 ──
+attitude_compensation:
+  enable: true
+  max_pitch_deg: 5.0        # 俯仰/横滚超过此值触发补偿
+
+# ── 速度自适应 ──
+speed_adaptive:
+  enable: true
+  min_range_m: 5.0          # 最小前瞻
+  range_per_ms: 1.5         # 前瞻 = 速度 × 系数
+
+# ── 置信度过滤 ──
+tag_filter:
+  enable: true
+  min_confidence: 1         # 0=只丢噪点; 1=晴天默认; 2=大雨/雾
+
+# ── MAVLink 连接 ──
+mavlink:
+  device: "/dev/ttyTHS1"    # Jetson UART
+  baud: 921600
+  rate_hz: 10
+  source_system: 1
+  source_component: 25      # MAV_COMP_ID_PERIPHERAL_SENSOR
+  dialect: "ardupilotmega"
+
+# ── 看门狗 ──
+watchdog:
+  cloud_timeout_ms: 300     # 点云超时
+  rate_min_hz: 5            # 最低处理频率
+  startup_grace_ms: 20000   # 冷启动宽限期
+
+  # 按飞行模式降级策略
+  degraded:
+    loiter: "hold_position"     # 悬停, 不引入虚拟墙
+    auto: "pause_mission"       # 暂停航点
+    guided: "pause_mission"     # 暂停
+    rtl: "ignore"               # 不拦 RTL
+    land: "ignore"              # 不拦降落
+
+# ── 调试 ──
+debug:
+  publish_filtered_cloud: false
+  log_level: "INFO"             # DEBUG / INFO / WARN

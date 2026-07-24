@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>aerohalo360</name>
+  <version>0.1.0</version>
+  <description>ROS2-based 360° LiDAR obstacle avoidance bridge for ArduPilot drones.
+  Converts Livox MID360 point clouds into MAVLink OBSTACLE_DISTANCE messages.</description>
+
+  <maintainer email="user@example.com">AeroHalo360 Team</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- ROS2 Humble (Ubuntu 22.04) -->
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <!-- Runtime -->
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>python3-numpy</depend>
+  <depend>python3-yaml</depend>
+
+  <!-- Optional: scipy for faster KDTree -->
+  <!-- <depend>python3-scipy</depend> -->
+
+  <!-- Optional: MAVLink bridge -->
+  <!-- <depend>python3-pymavlink</depend> -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
